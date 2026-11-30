@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestro Calendario de Adviento</title>
+<meta name="theme-color" content="#2b0f26">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+<style>
+:root{
+  --noche:#2b0f26; --vino:#5a1a3c; --rosa:#e98aa0; --oro:#f0cf94; --nieve:#fff6f0; --luz:#ffe3a8;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh; color:var(--nieve); font-family:var(--serif);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 9%,#fff7 50%,transparent 51%),
+    radial-gradient(2px 2px at 44% 32%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 55%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 70%,#fff6 50%,transparent 51%),
+    radial-gradient(2px 2px at 60% 82%,#fff5 50%,transparent 51%),
+    radial-gradient(120% 70% at 50% 0%,#6b2147 0%,transparent 60%),
+    var(--noche);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header{text-align:center;padding:2.4rem 1.2rem 1.2rem}
+h1{font-weight:400;font-style:italic;font-size:clamp(2rem,7vw,3.6rem);line-height:1.1;color:var(--oro);letter-spacing:.01em}
+.sub{margin:.8rem auto 0;max-width:34ch;font-size:clamp(1rem,3.4vw,1.2rem);color:#f6d9d6;line-height:1.5}
+.estado{margin-top:1rem;font-family:var(--sans);font-size:.9rem;color:#e9b9c4;min-height:1.3em}
+main{max-width:860px;margin:0 auto;padding:1rem 1rem 2rem}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.55rem,2.2vw,1.1rem)}
+@media(min-width:620px){.grid{grid-template-columns:repeat(6,1fr)}}
+
+/* Puertas */
+.door{position:relative;aspect-ratio:1/1.12;perspective:640px;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+.door:focus-visible{outline:3px solid var(--oro);outline-offset:3px;border-radius:10px}
+.back,.front{position:absolute;inset:0;border-radius:10px 10px 6px 6px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.back{background:radial-gradient(circle at 50% 60%,var(--luz) 0%,#e9a36a 45%,#9a3f4d 100%);box-shadow:inset 0 0 18px #0006;color:#7a2440}
+.back .heart{font-size:clamp(1.3rem,5vw,2rem);filter:drop-shadow(0 1px 2px #0003)}
+.back .mini{font-family:var(--sans);font-size:.7rem;font-weight:700;opacity:.75}
+.front{
+  transform-origin:left center;transition:transform .9s cubic-bezier(.3,.7,.2,1),box-shadow .3s;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(160deg,#8a2b55,#5a1a3c 70%);
+  border:1.5px solid #f0cf9455;box-shadow:0 4px 10px #0005;
+}
+.front::before{content:"";position:absolute;inset:7px;border:1px solid #f0cf9440;border-radius:6px}
+.front::after{content:"";position:absolute;right:11%;top:52%;width:7px;height:7px;border-radius:50%;background:var(--oro);box-shadow:0 0 4px #0008}
+.num{font-size:clamp(1.5rem,6.5vw,2.4rem);font-style:italic;color:var(--oro);text-shadow:0 1px 3px #0007}
+.lock{position:absolute;bottom:9%;font-size:.8rem;opacity:.65}
+.door.open .front,.door.swing .front{transform:rotateY(-118deg);box-shadow:none}
+.door.locked .front{background:linear-gradient(160deg,#4a2043,#341530);filter:saturate(.7)}
+.door.locked .num{color:#cdb48d;opacity:.8}
+.door.avail .front{animation:latido 2.6s ease-in-out infinite}
+.door.hoy .front{box-shadow:0 0 0 2px var(--oro),0 0 22px 4px #f0cf9488;animation:none}
+.door.hoy::after{content:"Hoy";position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);background:var(--oro);color:#4a1230;font:700 .65rem var(--sans);padding:.15rem .5rem;border-radius:99px;z-index:2}
+@keyframes latido{50%{box-shadow:0 0 14px 2px #f0cf9455,0 4px 10px #0005}}
+.door.nope .front{animation:tiembla .4s}
+@keyframes tiembla{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dot{position:absolute;top:6px;right:6px;z-index:2;font-size:.8rem;background:var(--nieve);color:#9a2d56;border-radius:50%;width:1.35rem;height:1.35rem;display:none;align-items:center;justify-content:center;box-shadow:0 1px 4px #0006}
+.door.nota .dot{display:flex}
+@media(hover:hover){.door.avail:hover .front{transform:rotateY(-14deg)}}
+
+/* Modal */
+.velo{position:fixed;inset:0;background:#1a0816cc;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:1rem;z-index:20;overflow-y:auto}
+.velo.on{display:flex}
+.card{width:min(520px,100%);max-height:calc(100vh - 2rem);overflow-y:auto;background:linear-gradient(170deg,#fff6f0,#fbe3dd);color:#3b1430;border-radius:16px;padding:1.6rem 1.4rem 1.3rem;position:relative;box-shadow:0 20px 60px #000a;animation:abre .55s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes abre{from{opacity:0;transform:scale(.82) rotateX(14deg)}}
+.cerrar{position:absolute;top:.5rem;right:.6rem;border:0;background:none;font-size:1.7rem;line-height:1;color:#8a2b55;cursor:pointer;padding:.3rem .55rem}
+.fecha{font:.85rem var(--sans);color:#a0476a}
+.card h2{font-weight:400;font-style:italic;font-size:1.75rem;line-height:1.2;margin:.2rem 1.6rem .8rem 0;color:#7a1f48}
+.msg{font-size:1.1rem;line-height:1.65;white-space:pre-line}
+.card img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:1rem}
+.enlace{display:inline-block;margin-top:1rem;background:#7a1f48;color:#fff6f0;text-decoration:none;font:600 .95rem var(--sans);padding:.65rem 1.1rem;border-radius:99px}
+.enlace:hover{background:#9a2d56}
+.card label{display:block;margin-top:1.4rem;font:700 .95rem var(--sans);color:#7a1f48}
+textarea{width:100%;margin-top:.4rem;min-height:110px;resize:vertical;border:1.5px solid #d9a3b3;border-radius:10px;padding:.7rem .8rem;font:1rem/1.5 var(--serif);background:#fffdfb;color:#3b1430}
+textarea:focus{outline:2px solid #e98aa0;border-color:#e98aa0}
+.fila{display:flex;align-items:center;gap:.8rem;margin-top:.7rem;flex-wrap:wrap}
+.guardar{border:0;background:linear-gradient(135deg,#c73e6d,#8a2b55);color:#fff;font:700 .95rem var(--sans);padding:.7rem 1.3rem;border-radius:99px;cursor:pointer}
+.guardar:active{transform:scale(.97)}
+.ok{font:.9rem var(--sans);color:#2f7a4f;opacity:0;transition:opacity .3s}
+.ok.on{opacity:1}
+
+/* Reproductores incrustados */
+.embed{margin-top:1rem;border-radius:12px;overflow:hidden;background:#000}
+.embed iframe{display:block;width:100%;border:0}
+.embed.yt iframe{aspect-ratio:16/9}
+.embed.sp{background:none}
+.embed.sp iframe{height:152px;border-radius:12px}
+
+/* Editor */
+.editor .card{width:min(640px,100%)}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;margin:.8rem 0 .2rem}
+.dias button{position:relative;border:1.5px solid #d9a3b3;background:#fffdfb;color:#7a1f48;border-radius:8px;padding:.5rem 0;font:700 .85rem var(--sans);cursor:pointer}
+.dias button.sel{background:#7a1f48;color:#fff;border-color:#7a1f48}
+.dias button.mod::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#e98aa0}
+.campo input{width:100%;margin-top:.4rem;border:1.5px solid #d9a3b3;border-radius:10px;padding:.65rem .8rem;font:1rem var(--serif);background:#fffdfb;color:#3b1430}
+.campo input:focus{outline:2px solid #e98aa0;border-color:#e98aa0}
+.campo small{display:block;font:400 .78rem/1.4 var(--sans);color:#8d5a70;margin-top:.3rem}
+.sec{border:1.5px solid #c73e6d;background:none;color:#9a2d56;font:700 .9rem var(--sans);padding:.65rem 1.1rem;border-radius:99px;cursor:pointer}
+.editor hr{border:0;border-top:1px solid #e3b8c4;margin:1.4rem 0 .8rem}
+.aviso{font:.85rem/1.5 var(--sans);color:#6b3a55}
+
+/* Toast y pie */
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--nieve);color:#5a1a3c;font:600 .95rem/1.35 var(--sans);padding:.8rem 1.1rem;border-radius:14px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.35s;z-index:30;width:max-content;max-width:calc(100vw - 2rem);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;padding:1.5rem 1rem 2.5rem;font:.8rem var(--sans);color:#c79bab}
+footer .prueba{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;opacity:.75}
+footer input{accent-color:#e98aa0}
+footer button{margin-left:.6rem;background:none;border:1px solid #c79bab88;color:#f0cdd6;border-radius:99px;padding:.25rem .7rem;font:inherit;cursor:pointer}
+footer p{margin-top:.8rem}
+.banda{display:none;background:var(--oro);color:#4a1230;text-align:center;font:600 .8rem var(--sans);padding:.35rem}
+body.test .banda{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="banda">Modo prueba activo: todas las puertas están desbloqueadas y los datos se guardan aparte</div>
+<header>
+  <h1 id="titulo"></h1>
+  <p class="sub" id="subtitulo"></p>
+  <p class="estado" id="estado"></p>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer>
+  <label class="prueba"><input type="checkbox" id="test"> Modo prueba</label>
+  <button id="reset" hidden>Reiniciar prueba</button>
+  <button id="editar">Editar contenido</button>
+  <p id="pie"></p>
+</footer>
+
+<div class="velo" id="velo" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <div class="fecha" id="mFecha"></div>
+    <h2 id="mTitulo"></h2>
+    <div class="msg" id="mMsg"></div>
+    <div class="embed" id="mEmbed" hidden></div>
+    <img id="mImg" alt="" hidden>
+    <a class="enlace" id="mLink" target="_blank" rel="noopener noreferrer" hidden></a>
+    <label for="nota">Nota del día</label>
+    <textarea id="nota" placeholder="Escribe aquí tu respuesta, un recuerdo o cuándo quieres canjear tu vale…"></textarea>
+    <div class="fila"><button class="guardar" id="guardar">Guardar nota</button><span class="ok" id="ok" role="status">Nota guardada ♥</span></div>
+  </div>
+</div>
+<div class="velo editor" id="editor" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="eTit">
+    <button class="cerrar" id="eCerrar" aria-label="Cerrar editor">×</button>
+    <h2 id="eTit">Editar día 1</h2>
+    <div class="fecha">Elige un día y escribe lo que quieras. Un punto rosa marca los días que has cambiado.</div>
+    <div class="dias" id="eDias"></div>
+    <label class="campo">Título<input id="eTitulo" maxlength="80"></label>
+    <label class="campo">Mensaje<textarea id="eMsg" placeholder="Escribe aquí el texto especial de este día"></textarea></label>
+    <label class="campo">Enlace (YouTube, Spotify u otro)<input id="eLink" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"><small>Los enlaces de YouTube y Spotify se muestran como reproductor dentro de la puerta. Cualquier otro enlace aparece como botón.</small></label>
+    <label class="campo">Texto del botón (opcional)<input id="eLabel" maxlength="60"></label>
+    <label class="campo">Imagen (opcional)<input id="eImg" inputmode="url" placeholder="https://… o fotos/dia1.jpg"></label>
+    <div class="fila"><button class="guardar" id="eGuardar">Guardar día</button><button class="sec" id="eRestaurar">Restaurar original</button><span class="ok" id="eOk" role="status">Guardado ♥</span></div>
+    <hr>
+    <p class="aviso">Los cambios se guardan solo en este navegador. Para que tu pareja los vea en su dispositivo, copia el código, abre <b>index.html</b>, sustituye el bloque <b>const ADVENT_DAYS = [ … ];</b> por el copiado y vuelve a subirlo a GitHub.</p>
+    <div class="fila"><button class="sec" id="eCopiar">Copiar código para publicar</button><button class="sec" id="eMezclar">Mezclar puertas</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================
+   1) AJUSTES GENERALES — cambia aquí los textos de la portada
+   ========================================================== */
+const CONFIG = {
+  titulo: "Nuestro calendario de adviento",
+  subtitulo: "Veinticuatro puertas para llegar juntos a la Navidad. Abre una cada día.",
+  pie: "Hecho con cariño, para ti.",
+  // Código opcional para abrir el editor (así tu pareja no puede ver los mensajes futuros).
+  // Déjalo vacío "" si no quieres código.
+  pin: ""
+};
+
+/* ==========================================================
+   2) LOS 24 DÍAS — edita esta lista, o usa «Editar contenido» en el pie
+   de la página y copia el código resultante aquí
+   ----------------------------------------------------------
+   day       → número de la puerta (1 a 24). No lo cambies.
+   title     → título que aparece al abrir la puerta.
+   message   → mensaje especial. Usa \n para saltos de línea.
+   link      → (opcional) URL de canción, vídeo, álbum de fotos…
+               Los enlaces de YouTube y Spotify se muestran como
+               reproductor dentro de la puerta; otros, como botón.
+               Déjalo vacío "" si no quieres enlace.
+   linkLabel → (opcional) texto del botón del enlace.
+   image     → (opcional) URL de una imagen. Puedes subir fotos
+               al mismo repositorio y poner "fotos/dia1.jpg".
+               Déjalo vacío "" si no quieres imagen.
+   ========================================================== */
+const ADVENT_DAYS = [
+  { day: 1, title: "Empieza la cuenta atrás", message: "Hoy se abre la primera puerta y con ella veinticuatro días de pequeños detalles. Cada uno es una excusa para decirte lo mucho que te quiero.", link: "", linkLabel: "", image: "" },
+  { day: 2, title: "Una cartita para mi princesa", message: "Abre el link y lee lo que te he escrito cuando puedas mi amor. Se que no suelo escribirte cosas muy extensas y por eso quería dedicarte algo estos días.", link: "https://drive.google.com/file/d/1zSMVgx5avOHWHx5qnV2NRA494ImURxyT/view?usp=sharing", linkLabel: "Carta", image: "" },
+  { day: 3, title: "Vale por un  desayuno o chocolatito con churros", message: "Un vale canjeable por un desayuno, chocolate caliente o merienda juntos cuando tú digas. Hoy invito yo.\nCanjéalo cuando quieras y escribe en la nota cuándo.\nTe amoooooooo", link: "", linkLabel: "", image: "" },
+  { day: 4, title: "Unas fotitos para recordar buenos momentos", message: "A veces me gusta ver en la galería fotos de cositas que hemos hecho juntos para recordar esas cositas.", link: "https://drive.google.com/drive/folders/18z_Qo4prYmcXOqmZug-0gQJFn0YxwNoq?usp=sharing", linkLabel: "Fotitos fotosas", image: "" },
+  { day: 5, title: "Tres cosas de ti que me encantan", message: "Hoy te voy a decir 3 cosas tuyas que me encantan de ti(no pongo más que sino necesito 85 páginas más de esta)\n\n-Tienes una sonrisa que es capaz de alegrarme en cualquier momento.\n-Tienes un corazón enorme que sale a la luz diariamente y eso me flipa \n-Me das una paz y calma que en ninguna otra actividad o persona me da.", link: "", linkLabel: "", image: "" },
+  { day: 6, title: "Vale por un plan de mantita + peli", message: "Tu eliges la peli y chucherias que comer amor. El resto es ponernos tapaditos y disfrutar.", link: "", linkLabel: "", image: "" },
+  { day: 7, title: "Minitest rápido sobre nosotros", message: "Tres preguntas sobre nosotros a ver si las aciertas jejeje. \n\n-¿Cúal fue el primer sushi al que fuimos solos en plan cita?\n-¿Cuál fue la tontería que hizo que yo supiera definitivamente que tu eras la definitiva? \n-Dime uno de los tantos motes que te tenía al principio de la relación.", link: "", linkLabel: "", image: "" },
+  { day: 8, title: "Vale por un masaje masajoso", message: "Veinte minutos de masaje sin prisas, con música suave y cero preguntas. Canjeable cuando más lo necesites.", link: "", linkLabel: "", image: "" },
+  { day: 9, title: "Si pudiera elegir otra vez", message: "Si pudiera volver a empezar, te volvería a elegir a ti. Siempre. En cualquier versión del mundo. \n\nEres y siempre serás mi mayor prueba del amor verdadero y con muchas ganas espero el poder decir por fin que eres la madre de mis futuros hijos.", link: "", linkLabel: "", image: "" },
+  { day: 10, title: "Una carta pequeña", message: "Gracias por estar. Por los buenos días , por las risas tontas y por los planes improvisados. Contigo, todo es más fácil. Muchas veces pienso que no te merezco porque eres todo lo que necesito y me da hasta coraje lo bien que nos complementamos y encajamos.\n\nTe amo mucho princesa", link: "", linkLabel: "", image: "" },
+  { day: 11, title: "Pregunta del día", message: "¿Cuál ha sido tu momento favorito de este año a mi lado? \n\nCuéntamelo en la nota; el mío ya lo tengo, pero quiero saber el tuyo,  que esto nos de pie a una charla para recordar buenos momentos.", link: "", linkLabel: "", image: "" },
+  { day: 12, title: "Vale por cena en casa", message: "Esta noche te hago cenita cenosa, eliges algo(poco presupuesto pls jejej, pastita) y tu no te tienes que preocupar por nada", link: "", linkLabel: "", image: "" },
+  { day: 13, title: "Un vídeo para ti", message: "Mira esto y piensa en nosotros dos, dentro de unos años, en cualquier rincón del mundo.", link: "https://youtu.be/2FiDDjVVvyA?si=LQutvsKHWC9qVbo_", linkLabel: "Vídeo", image: "" },
+  { day: 14, title: "Vale por una escapada con el coche", message: "Una citita los dos solitos con el coche a algún que no hayamos ido antes(dentro de Málaga si es posible ejeje)", link: "", linkLabel: "", image: "" },
+  { day: 15, title: "Una canción que me recuerda a ti", message: "Te pongo una canción que aunque es cortita me recuerda mucho a ti, la letra y vibes.", link: "https://youtu.be/s7gef3SXSbY?si=2mz2AYgMVEGqOFy5", linkLabel: "Canción", image: "" },
+  { day: 16, title: "Vale para un día de reposteria juntos", message: "Elegimos que nos apetece, compramos las cositas y nos ponemos manos a la obra . (Sugiero sutilmente unos cinnamon rolls) .", link: "", linkLabel: "", image: "" },
+  { day: 17, title: "Vale por un desayuno en la cama", message: "Con tostadas, zumo y todo lo que quieras. Tú solo tienes que quedarte tumbada y dejarte mimar.", link: "", linkLabel: "", image: "" },
+  { day: 18, title: "Paseito en el centro para ver las luces", message: "Hoy salimos a ver las luces de la ciudad, de la mano y con algo calentito para el camino. Para repetir nuestra cita anual ejeje", link: "", linkLabel: "", image: "" },
+  { day: 19, title: "Vale por una cenita sin que ninguno cocinemos", message: "Te invito a un kebita guapetona.", link: "", linkLabel: "", image: "" },
+  { day: 20, title: "Noche de pelis de navidad", message: "Palomitas, manta enorme y una maratón de pelis navideñas. Sin móviles, solo tú y yo.(Y sin jugar a tu juego de ludopata)", link: "", linkLabel: "", image: "" },
+  { day: 21, title: "Tu deseo navideño", message: "Quiero que escribas cual es tu mayor deseo para estas navidades, algo que desees tener o hacer estos días. Di tanto cosas sencillas como cosas imposibles de hacer .", link: "", linkLabel: "", image: "" },
+  { day: 22, title: "Vale por lo que tú quieras", message: "Un vale en blanco: un plan, un capricho, una cita. Escribe en la nota qué quieres y cuando, y yo lo hago realidad.", link: "", linkLabel: "", image: "" },
+  { day: 23, title: "Casi, casi…", message: "Mañana es Nochebuena y yo ya estoy emocionado, tengo muchas ganas de echarnos un wii party y un just dance jejejej. Gracias por hacer que cada día sea tan especial.", link: "", linkLabel: "", image: "" },
+  { day: 24, title: "Regalo regaloso", message: "Feliz Nochebuena, mi amor. Hoy te toca que te de mi regalito de navidad, tengo muchas ganas de dartelo. Te quiero preciosa.", link: "", linkLabel: "", image: "" }
+];
+
+/* ==========================================================
+   3) LÓGICA — no hace falta tocar nada de aquí hacia abajo
+   ========================================================== */
+const $ = id => document.getElementById(id);
+const KEY_TEST = "adviento_modo_prueba";
+const KEYS = { real: "adviento_estado_v1", prueba: "adviento_estado_prueba_v1" };
+
+let test = false, estado = { opened: {}, notes: {} }, current = null, lastFocus = null;
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+function load(){
+  test = lsGet(KEY_TEST) === "1";
+  try { estado = JSON.parse(lsGet(test ? KEYS.prueba : KEYS.real)) || {}; } catch(e){ estado = {}; }
+  estado.opened = estado.opened || {}; estado.notes = estado.notes || {};
+  document.body.classList.toggle("test", test);
+  $("test").checked = test; $("reset").hidden = !test;
+}
+function save(){ if (!lsSet(test ? KEYS.prueba : KEYS.real, JSON.stringify(estado))) toast("No se ha podido guardar en este navegador."); }
+
+/* ---- Contenido editable (se guarda en el navegador y se mezcla con ADVENT_DAYS) ---- */
+const KEY_CONTENT = "adviento_contenido_v1", KEY_ORDER = "adviento_orden_v1";
+let custom = {};
+try { custom = JSON.parse(lsGet(KEY_CONTENT)) || {}; } catch(e){ custom = {}; }
+
+function getDay(n){
+  const base = ADVENT_DAYS.find(x => x.day === n) || { day: n, title: "", message: "", link: "", linkLabel: "", image: "" };
+  return Object.assign({}, base, custom[n] || {});
+}
+
+/* ---- Orden aleatorio (se genera una vez y se recuerda en este dispositivo) ---- */
+function shuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function getOrder(){
+  const nums = ADVENT_DAYS.map(d => d.day);
+  let o = null;
+  try { o = JSON.parse(lsGet(KEY_ORDER)); } catch(e){}
+  const ok = Array.isArray(o) && o.length === nums.length && new Set(o).size === nums.length && o.every(n => nums.includes(n));
+  if (ok) return o;
+  o = shuffle(nums); lsSet(KEY_ORDER, JSON.stringify(o)); return o;
+}
+
+/* ---- Reproductores: YouTube y Spotify se incrustan, el resto es un botón ---- */
+function embedFor(url){
+  let u; try { u = new URL(url); } catch(e){ return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, "");
+  let id = null;
+  if (h === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+  else if (h === "youtube.com" || h === "music.youtube.com"){
+    if (u.pathname === "/watch") id = u.searchParams.get("v");
+    else { const m = u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/); if (m) id = m[2]; }
+  }
+  if (id && /^[\w-]{6,}$/.test(id)) return { kind: "yt", name: "YouTube", src: "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" };
+  if (h === "open.spotify.com"){
+    const m = u.pathname.match(/\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/);
+    if (m) return { kind: "sp", name: "Spotify", src: "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?theme=0" };
+  }
+  return null;
+}
+
+function hoy(){ const d = new Date(); return { dic: d.getMonth() === 11, dia: d.getDate() }; }
+function unlocked(n){ const h = hoy(); return test || (h.dic && h.dia >= n); }
+function isToday(n){ const h = hoy(); return !test && h.dic && h.dia === n; }
+
+function toast(t){
+  const el = $("toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 3200);
+}
+
+function build(){
+  const g = $("grid"); g.innerHTML = "";
+  getOrder().forEach(n => {
+    const open = !!estado.opened[n], un = unlocked(n);
+    const b = document.createElement("button");
+    b.className = "door " + (open ? "open" : un ? "avail" : "locked") + (isToday(n) && !open ? " hoy" : "") + (estado.notes[n] ? " nota" : "");
+    b.dataset.day = n;
+    b.setAttribute("aria-label", open ? `Puerta ${n}, abierta` + (estado.notes[n] ? ", con nota" : "") : un ? `Puerta ${n}, disponible` : `Puerta ${n}, bloqueada hasta el ${n} de diciembre`);
+    b.innerHTML = `<span class="back"><span class="heart">♥</span><span class="mini">${n}</span></span>
+      <span class="dot" title="Tiene nota">✎</span>
+      <span class="front"><span class="num">${n}</span>${un ? "" : '<span class="lock">🔒</span>'}</span>`;
+    b.addEventListener("click", () => onDoor(n, b));
+    g.appendChild(b);
+  });
+  const abiertas = Object.keys(estado.opened).length, h = hoy();
+  $("estado").textContent = test ? `Vista previa · ${abiertas} de 24 puertas abiertas`
+    : h.dic ? `${abiertas} de 24 puertas abiertas`
+    : `Se abre el 1 de diciembre · ${abiertas} de 24 puertas abiertas`;
+}
+
+function onDoor(n, el){
+  if (!unlocked(n)){
+    el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope");
+    toast(`Esta puerta se abre el ${n} de diciembre. ¡Un poquito de paciencia, cariño!`);
+    return;
+  }
+  if (estado.opened[n]) return showDay(n);
+  el.classList.add("swing");
+  setTimeout(() => {
+    estado.opened[n] = true; save(); build(); showDay(n);
+  }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 750);
+}
+
+function showDay(n){
+  const d = getDay(n);
+  current = n; lastFocus = document.activeElement;
+  $("mFecha").textContent = `${n} de diciembre`;
+  $("mTitulo").textContent = d.title;
+  $("mMsg").textContent = d.message;
+  const img = $("mImg");
+  if (d.image){ img.src = d.image; img.alt = d.title; img.hidden = false; img.onerror = () => img.hidden = true; } else img.hidden = true;
+  let link = (d.link || "").trim();
+  if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+  const e = link ? embedFor(link) : null, emb = $("mEmbed");
+  emb.innerHTML = "";
+  if (e){
+    const f = document.createElement("iframe");
+    f.src = e.src; f.loading = "lazy"; f.title = d.title; f.allowFullscreen = true;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    emb.appendChild(f); emb.className = "embed " + e.kind; emb.hidden = false;
+  } else emb.hidden = true;
+  const a = $("mLink");
+  if (link){ a.href = link; a.textContent = d.linkLabel || (e ? "Abrir en " + e.name : "Abrir enlace"); a.hidden = false; } else a.hidden = true;
+  $("nota").value = estado.notes[n] || "";
+  $("ok").classList.remove("on");
+  $("velo").classList.add("on"); $("velo").setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+  $("cerrar").focus();
+}
+
+function saveNote(quiet){
+  if (current == null) return;
+  const v = $("nota").value.trim();
+  if (v) estado.notes[current] = v; else delete estado.notes[current];
+  save();
+  if (!quiet){ const ok = $("ok"); ok.classList.add("on"); clearTimeout(saveNote.t); saveNote.t = setTimeout(() => ok.classList.remove("on"), 2200); }
+}
+
+function closeModal(){
+  if (current == null) return;
+  if (($("nota").value.trim()) !== (estado.notes[current] || "")) saveNote(true);
+  current = null;
+  $("mEmbed").innerHTML = "";
+  $("velo").classList.remove("on"); $("velo").setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+  build();
+  if (lastFocus && lastFocus.dataset){ const b = document.querySelector(`.door[data-day="${lastFocus.dataset.day}"]`); if (b) b.focus(); }
+}
+
+$("guardar").addEventListener("click", () => { saveNote(false); build(); });
+$("cerrar").addEventListener("click", closeModal);
+$("velo").addEventListener("click", e => { if (e.target === $("velo")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeEditor(); closeModal(); } });
+
+$("test").addEventListener("change", e => {
+  lsSet(KEY_TEST, e.target.checked ? "1" : "0"); load(); build();
+  toast(test ? "Modo prueba activado: todas las puertas se pueden abrir." : "Modo prueba desactivado: vuelven tus datos reales.");
+});
+$("reset").addEventListener("click", () => {
+  if (!confirm("¿Reiniciar la prueba? Se borrarán las puertas y notas del modo prueba (los datos reales no se tocan).")) return;
+  lsDel(KEYS.prueba); load(); build(); toast("Prueba reiniciada.");
+});
+
+/* ---- Editor de contenido ---- */
+let eSel = 1;
+const FIELDS = { title: "eTitulo", message: "eMsg", link: "eLink", linkLabel: "eLabel", image: "eImg" };
+
+function renderDias(){
+  const box = $("eDias"); box.innerHTML = "";
+  ADVENT_DAYS.forEach(b => {
+    const n = b.day, x = document.createElement("button");
+    x.type = "button"; x.textContent = n; x.setAttribute("aria-label", "Día " + n);
+    x.className = (n === eSel ? "sel " : "") + (custom[n] ? "mod" : "");
+    x.addEventListener("click", () => { eSave(true); eSel = n; renderDias(); fillForm(); });
+    box.appendChild(x);
+  });
+}
+function fillForm(){
+  const d = getDay(eSel);
+  for (const k in FIELDS) $(FIELDS[k]).value = d[k] || "";
+  $("eTit").textContent = "Editar día " + eSel;
+  $("eOk").classList.remove("on");
+}
+function eSave(quiet){
+  const base = ADVENT_DAYS.find(x => x.day === eSel) || {}, obj = {};
+  let diff = false;
+  for (const k in FIELDS){ obj[k] = $(FIELDS[k]).value.trim(); if (obj[k] !== (base[k] || "")) diff = true; }
+  if (diff) custom[eSel] = obj; else delete custom[eSel];
+  if (!lsSet(KEY_CONTENT, JSON.stringify(custom))) toast("No se ha podido guardar en este navegador.");
+  if (!quiet){
+    const ok = $("eOk"); ok.classList.add("on");
+    clearTimeout(eSave.t); eSave.t = setTimeout(() => ok.classList.remove("on"), 2200);
+    renderDias();
+  }
+}
+function openEditor(){
+  if (CONFIG.pin && prompt("Código para editar:") !== CONFIG.pin){ toast("Código incorrecto."); return; }
+  eSel = 1; renderDias(); fillForm();
+  $("editor").classList.add("on"); $("editor").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("eTitulo").focus();
+}
+function closeEditor(){
+  if (!$("editor").classList.contains("on")) return;
+  eSave(true);
+  $("editor").classList.remove("on"); $("editor").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  build();
+}
+function exportCode(){
+  const rows = ADVENT_DAYS.map(b => {
+    const d = getDay(b.day), s = v => JSON.stringify(v || "").replace(/</g, "\\u003c");
+    return "  { day: " + d.day + ", title: " + s(d.title) + ", message: " + s(d.message) + ", link: " + s(d.link) + ", linkLabel: " + s(d.linkLabel) + ", image: " + s(d.image) + " }";
+  });
+  return "const ADVENT_DAYS = [\n" + rows.join(",\n") + "\n];";
+}
+function copyText(t){
+  const done = () => toast("Código copiado. Pégalo en index.html sustituyendo ADVENT_DAYS.");
+  if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); }
+  else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done){
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  ta.remove();
+  if (ok) done(); else toast("No se pudo copiar automáticamente.");
+}
+
+$("editar").addEventListener("click", openEditor);
+$("eCerrar").addEventListener("click", closeEditor);
+$("editor").addEventListener("click", e => { if (e.target === $("editor")) closeEditor(); });
+$("eGuardar").addEventListener("click", () => { eSave(false); build(); });
+$("eRestaurar").addEventListener("click", () => {
+  if (!confirm("¿Restaurar el texto original del día " + eSel + "?")) return;
+  delete custom[eSel]; lsSet(KEY_CONTENT, JSON.stringify(custom));
+  renderDias(); fillForm(); build();
+});
+$("eCopiar").addEventListener("click", () => { eSave(true); copyText(exportCode()); });
+$("eMezclar").addEventListener("click", () => {
+  lsSet(KEY_ORDER, JSON.stringify(shuffle(ADVENT_DAYS.map(d => d.day))));
+  build(); toast("Puertas mezcladas en un orden nuevo.");
+});
+
+$("titulo").textContent = CONFIG.titulo;
+$("subtitulo").textContent = CONFIG.subtitulo;
+$("pie").textContent = CONFIG.pie;
+document.title = CONFIG.titulo;
+load(); build();
+</script>
+</body>
+</html>
